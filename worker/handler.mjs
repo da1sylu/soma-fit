@@ -37,9 +37,8 @@ async function vault(env, id, input, blob) {
   );
   return JSON.parse(new TextDecoder().decode(raw));
 }
-async function api(req, env, path) {
+async function api(req, env, path, owner = "") {
   const b = env.BUCKET;
-  const owner=req.headers.get('oai-authenticated-user-id')||'';
   if (!env.SOMA_RELAY_TOKEN) return json({ ready: false }, 503);
   if (path === "/api/relay") {
     if (
@@ -164,7 +163,18 @@ export default {
     if (path.startsWith("/api/")) {
       try {
         if (path === "/api/account") return await accountApi(req, env);
+        if (path === "/api/account/profile") return await accountProfileApi(req, env);
+        if (path.startsWith("/api/auth/")) return await accountAuthApi(req, env, path);
         if (path === "/api/foods") return await foodSearch(req);
+        if(path==="/api/soma"){
+          const cookies=[]
+          const session=await somaSession(req,env,cookies)
+          const response=await api(req,env,path,session?.user?.id||"")
+          if(!cookies.length)return response
+          const headers=new Headers(response.headers)
+          for(const cookie of cookies)headers.append("Set-Cookie",cookie)
+          return new Response(response.body,{status:response.status,statusText:response.statusText,headers})
+        }
         return await api(req, env, path);
       } catch {
         return json({ error: "连接中断，请稍后重试。" }, 502);

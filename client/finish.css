@@ -10,6 +10,7 @@ h2,.metric b,.row b{font-weight:550}
 button,input,select{font-family:inherit}
 :root{--soma-primary:#403937}
 button.btn-primary.primary{background:var(--soma-primary);color:#fffaf7;font-weight:500}
+.btn-primary:disabled,.toggle-row:disabled,.account-page .account-action:disabled{opacity:.55;cursor:not-allowed}
 nav.bottom-nav{background:#faf9f7f5}
 .bottom-nav .nav-item svg{stroke-width:1.6}
 .today-heading,.body-heading{align-items:baseline}

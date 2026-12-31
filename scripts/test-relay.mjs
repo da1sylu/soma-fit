@@ -5,12 +5,16 @@ import worker from '../dist/server/index.js'
 const db=new DatabaseSync(':memory:')
 for(const n of ['0002_jobs','0003_jobs_expiry'])db.exec(readFileSync('dist/drizzle/'+n+'.sql','utf8'))
 const store=new Map()
-const env={SOMA_RELAY_TOKEN:'test',DB:{prepare:q=>({bind:(...args)=>({first:()=>db.prepare(q).get(...args),run:()=>({meta:db.prepare(q).run(...args)})})})},BUCKET:{
+globalThis.fetch=async (url,{headers})=>{
+ assert.equal(url,'https://auth.example.test/auth/v1/user')
+ return Response.json({id:headers.Authorization.slice(7)})
+}
+const env={SUPABASE_URL:'https://auth.example.test',SUPABASE_ANON_KEY:'test',SOMA_RELAY_TOKEN:'test',DB:{prepare:q=>({bind:(...args)=>({first:()=>db.prepare(q).get(...args),run:()=>({meta:db.prepare(q).run(...args)})})})},BUCKET:{
  get:key=>store.get(key),head:key=>store.get(key),
  put:(key,data)=>store.set(key,{uploaded:new Date(),arrayBuffer:()=>data}),delete:key=>store.delete(key),list:()=>({objects:[]})
 }}
 const origin='https://soma-daily-move.futurebush256.chatgpt.site'
-const post=(user,obj,relay=false)=>worker.fetch(new Request(origin+(relay?'/api/relay':'/api/soma'),{method:'POST',headers:{origin,'oai-authenticated-user-id':user,'content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify(obj)}),env)
+const post=(user,obj,relay=false)=>worker.fetch(new Request(origin+(relay?'/api/relay':'/api/soma'),{method:'POST',headers:{origin,cookie:user?'soma_access='+user:'','content-type':'application/json',authorization:'Bearer test'},body:JSON.stringify(obj)}),env)
 const relay=async obj=>(await post('',obj,true)).json()
 await relay({action:'ping',result:{available:true}})
 const ask=name=>post(name,{host:'Soma AI',messages:[{role:'user',content:name}]})

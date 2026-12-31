@@ -14,6 +14,7 @@ assert.equal(mergeProfile(base,local,remote,'local').data.list[0].v,8)
 assert(!sameProfile({state:'member',scope:'owner1'},{state:'member',scope:'owner2'}))
 assert(!sameProfile({state:'member'},{state:'member'}))
 console.log('Cross-account guard, edits, additions, deletes, same-record conflicts passed')
+globalThis.location={href:'https://example.test/'}
 globalThis.window=new EventTarget()
 globalThis.document=Object.assign(new EventTarget(),{cookie:''})
 globalThis.sessionStorage={getItem:()=>null,removeItem:()=>{}}

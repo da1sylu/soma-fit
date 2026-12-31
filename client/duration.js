@@ -31,7 +31,7 @@ export function Duration({react,goal,change}){
   commit(goalAt(targets[e.key]))
  }
  return h('div',{className:'goalSlider',style:{'--fraction':position/last}},
-  h('input',{type:'range',min:0,max:last,step:0.001,value:position,'aria-label':'目标时长','aria-valuetext':label,
+  h('input',{type:'range',min:0,max:last,step:1,value:position,'aria-label':'目标时长','aria-valuetext':label,
    onChange:e=>move(Number(e.target.value)),onKeyDown:keys,onPointerUp:()=>setDrag(null),onPointerCancel:()=>setDrag(null),onBlur:()=>setDrag(null)}),
   h('div',{className:'goalRail','aria-hidden':true},
    h('div',{className:'goalFill'}),

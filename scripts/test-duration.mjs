@@ -3,6 +3,7 @@ import {goalAt,Duration} from '../client/duration.js'
 let goal=0,drag=null
 const current={current:0};const react={useRef:()=>current,createElement:(type,props,...children)=>({type,...props,children}),useState:()=>[drag,v=>drag=v]}
 const input=()=>Duration({react,goal,change:n=>goal=n}).children[0]
+assert.equal(input().step,1)
 assert.equal(input().value,8)
 for(const [index,n] of [15,30,45,60,75,90,105,120].entries()){
  input().onChange({target:{value:String(index)}})
